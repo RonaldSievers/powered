@@ -51,10 +51,17 @@ def main(demo):
             )
         except powered.MeterDataConnectionErrorException as e:
             logging.warning(
-                f"Unable to retrieve metrisc due to connection issues ({e}). Pausing for 5 seconds."
+                f"Unable to retrieve metrics due to connection issues ({e}). Pausing for 5 seconds."
             )
             ledastic.blink(ledastic.COLOR_BLUE, 5)
             sleep(2)
+            continue
+
+        except powered.MeterDataParsingException as e:
+            logging.warning(
+                f"Unable to parse meter data ({e}). Pausing for 5 seconds."
+            )
+            sleep(5)
             continue
 
         actual_brigntness = max(

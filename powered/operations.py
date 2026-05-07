@@ -19,7 +19,10 @@ def get_metrics_from_p1_meter(
     if not http_handler:
         http_handler = _http_handler
 
-    api_response = http_handler(p1_meter.endpoint)
+    try:
+        api_response = http_handler(p1_meter.endpoint)
+    except ConnectionError:
+        raise MeterDataConnectionErrorException()
 
     try:
         api_metrics = ConsumptionMetrics(
@@ -27,10 +30,7 @@ def get_metrics_from_p1_meter(
             total_power_import_kwh=api_response["total_power_import_kwh"],
             total_power_export_kwh=api_response["total_power_export_kwh"],
         )
-    except (ValueError, KeyError) as e:
+    except (ValueError, KeyError):
         raise MeterDataParsingException()
-
-    except ConnectionError as e:
-        raise MeterDataConnectionErrorException()
 
     return api_metrics
